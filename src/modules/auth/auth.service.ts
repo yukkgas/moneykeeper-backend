@@ -12,7 +12,6 @@ export class AuthService {
 
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
     try {
-
       const user = await this.userService.createUser(registerDto);
 
       return {

@@ -8,11 +8,10 @@ import { HashingService } from '@/common/hashing/hashing.service';
 export class UserService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly hashingService: HashingService
-  ) { }
+    private readonly hashingService: HashingService,
+  ) {}
 
   async createUser(data: CreateUserData): Promise<User> {
-
     const passwordHash = await this.hashingService.hashData(data.password);
 
     return this.prismaService.user.create({
