@@ -23,6 +23,7 @@ export class AuthService {
           throw new ConflictException('User with this email already exists.');
         }
       }
+      console.log(error);
       throw new InternalServerErrorException('Failed to register user.');
     }
   }

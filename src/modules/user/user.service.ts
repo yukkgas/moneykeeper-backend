@@ -12,11 +12,14 @@ export class UserService {
   ) {}
 
   async createUser(data: CreateUserData): Promise<User> {
-    const passwordHash = await this.hashingService.hashData(data.password);
+    const { email, username, password } = data;
+
+    const passwordHash = await this.hashingService.hashData(password);
 
     return this.prismaService.user.create({
       data: {
-        ...data,
+        email,
+        username,
         passwordHash,
       },
       select: { id: true, username: true, email: true },
