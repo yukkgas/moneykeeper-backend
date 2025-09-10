@@ -6,7 +6,7 @@ import { AuthResponse } from './interfaces/auth-response.interface';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prismaService: PrismaService) { }
+  constructor(private readonly prismaService: PrismaService) {}
 
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
     try {
@@ -32,12 +32,10 @@ export class AuthService {
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
-          throw new ConflictException(
-            "User with this email already exists.",
-          );
+          throw new ConflictException('User with this email already exists.');
         }
       }
-      throw new InternalServerErrorException("Failed to register user.");
+      throw new InternalServerErrorException('Failed to register user.');
     }
   }
 }
