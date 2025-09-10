@@ -1,5 +1,5 @@
 export interface CreateUserData {
   email: string;
-  passwordHash: string;
+  password: string;
   username: string;
 }
