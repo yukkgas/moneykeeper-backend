@@ -6,9 +6,7 @@ import { UserService } from '@modules/user/user.service';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly userService: UserService,
-  ) { }
+  constructor(private readonly userService: UserService) {}
 
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
     try {
