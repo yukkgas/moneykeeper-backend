@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserData } from './interfaces/create-user.interface';
 import { User } from './interfaces/user.interface';
-import { HashingService } from '@/common/hashing/hashing.service';
+import { HashingService } from '../../common/hashing/hashing.service';
 
 @Injectable()
 export class UserService {

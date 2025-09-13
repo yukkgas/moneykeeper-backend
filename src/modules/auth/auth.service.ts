@@ -2,8 +2,8 @@ import { Injectable, ConflictException, InternalServerErrorException } from '@ne
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponse } from './interfaces/auth-response.interface';
-import { UserService } from '@modules/user/user.service';
-import { TokenService } from '@modules/token/token.service';
+import { UserService } from '../user/user.service';
+import { TokenService } from '../token/token.service';
 
 @Injectable()
 export class AuthService {

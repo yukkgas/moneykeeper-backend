@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import jwtConfig from '@/config/jwt.config';
+import jwtConfig from '../../config/jwt.config';
 import { type ConfigType } from '@nestjs/config';
 import { Tokens } from './interfaces/tokens.interface';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
