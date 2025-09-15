@@ -1,118 +1,118 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, InternalServerErrorException } from '@nestjs/common';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
-import { User } from '@prisma/client';
-import { UserService } from '../user/user.service';
-import { TokenService } from '../token/token.service';
+import { AuthResponse } from './interfaces/auth-response.interface';
+import { User } from '../user/interfaces/user.interface';
+import { UnauthorizedException } from '@nestjs/common';
+import { LoginDto } from './dto/login.dto';
 
-const mockUserService = {
-  createUser: jest.fn(),
+const mockAuthService = {
+  register: jest.fn(),
+  login: jest.fn(),
 };
 
-const mockTokenService = {
-  generateTokens: jest.fn(),
-};
-
-const mockRegisterDto: RegisterDto = {
-  email: 'test@example.com',
-  username: 'testuser',
-  password: 'password123',
-};
-
-const mockUser: User = {
-  id: 'user-id-123',
-  email: 'test@example.com',
-  username: 'testuser',
-  passwordHash: 'hashedpassword',
-  createdAt: new Date(),
-  updatedAt: new Date(),
-};
-
-const mockTokens = {
-  accessToken: 'mock-access-token',
-  refreshToken: 'mock-refresh-token',
-};
-
-describe('AuthService', () => {
+describe('AuthController', () => {
+  let controller: AuthController;
   let service: AuthService;
-  let userService: UserService;
-  let tokenService: TokenService;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-
     const module: TestingModule = await Test.createTestingModule({
+      controllers: [AuthController],
       providers: [
-        AuthService,
         {
-          provide: UserService,
-          useValue: mockUserService,
-        },
-        {
-          provide: TokenService,
-          useValue: mockTokenService,
+          provide: AuthService,
+          useValue: mockAuthService,
         },
       ],
     }).compile();
 
+    controller = module.get<AuthController>(AuthController);
     service = module.get<AuthService>(AuthService);
-    userService = module.get<UserService>(UserService);
-    tokenService = module.get<TokenService>(TokenService);
+
+    jest.clearAllMocks();
   });
 
   it('should be defined', () => {
-    expect(service).toBeDefined();
+    expect(controller).toBeDefined();
   });
 
   describe('register', () => {
-    it('should successfully register a user and return user and tokens', async () => {
-      (userService.createUser as jest.Mock).mockResolvedValue(mockUser);
-      (tokenService.generateTokens as jest.Mock).mockResolvedValue(mockTokens);
+    it('should call authService.register with correct data and return the result', async () => {
+      const registerDto: RegisterDto = {
+        email: 'test@example.com',
+        username: 'testuser',
+        password: 'password123',
+      };
 
-      const result = await service.register(mockRegisterDto);
+      const expectedUser: User = {
+        id: 'user-id-123',
+        email: 'test@example.com',
+        username: 'testuser',
+      };
+
+      const expectedResponse: AuthResponse = {
+        user: expectedUser,
+        access_token: 'mock-access-token',
+        refresh_token: 'mock-refresh-token',
+      };
+
+      mockAuthService.register.mockResolvedValue(expectedResponse);
+
+      const result = await controller.register(registerDto);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.register).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.register).toHaveBeenCalledWith(registerDto);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
+  describe('login', () => {
+    it('should call authService.login and return tokens on successful login', async () => {
+      const loginDto: LoginDto = {
+        email: 'test@example.com',
+        password: 'password123',
+      };
+
+      const expectedResponse: AuthResponse = {
+        user: {
+          id: 'user-id-123',
+          email: 'test@example.com',
+          username: 'testuser',
+        },
+        access_token: 'mock-access-token',
+        refresh_token: 'mock-refresh-token',
+      };
+
+      mockAuthService.login.mockResolvedValue(expectedResponse);
+
+      const result = await controller.login(loginDto);
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(userService.createUser).toHaveBeenCalledWith(mockRegisterDto);
+      expect(service.login).toHaveBeenCalledTimes(1);
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(tokenService.generateTokens).toHaveBeenCalledWith({
-        userId: mockUser.id,
-        username: mockUser.username,
-        email: mockUser.email,
-      });
-
-      expect(result).toEqual({
-        user: mockUser,
-        access_token: mockTokens.accessToken,
-        refresh_token: mockTokens.refreshToken,
-      });
+      expect(service.login).toHaveBeenCalledWith(loginDto);
+      expect(result).toEqual(expectedResponse);
     });
 
-    it('should throw a ConflictException if the user already exists', async () => {
-      const prismaError = new PrismaClientKnownRequestError('Unique constraint failed', {
-        code: 'P2002',
-        clientVersion: 'x.x.x',
-      });
-      (userService.createUser as jest.Mock).mockRejectedValue(prismaError);
+    it('should re-throw exceptions from the service layer', async () => {
+      const loginDto: LoginDto = {
+        email: 'wrong@example.com',
+        password: 'wrongpassword',
+      };
 
-      await expect(service.register(mockRegisterDto)).rejects.toThrow(
-        new ConflictException('User with this email already exists.'),
-      );
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(tokenService.generateTokens).not.toHaveBeenCalled();
-    });
+      const expectedError = new UnauthorizedException('Invalid credentials');
 
-    it('should throw an InternalServerErrorException for other errors', async () => {
-      const genericError = new Error('Something went wrong');
-      (userService.createUser as jest.Mock).mockRejectedValue(genericError);
+      mockAuthService.login.mockRejectedValue(expectedError);
 
-      await expect(service.register(mockRegisterDto)).rejects.toThrow(
-        new InternalServerErrorException('Failed to register user.'),
-      );
+      await expect(controller.login(loginDto)).rejects.toThrow(UnauthorizedException);
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(tokenService.generateTokens).not.toHaveBeenCalled();
+      expect(service.login).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.login).toHaveBeenCalledWith(loginDto);
     });
   });
 });

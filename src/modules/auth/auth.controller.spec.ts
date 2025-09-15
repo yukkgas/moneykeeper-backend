@@ -3,10 +3,12 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponse } from './interfaces/auth-response.interface';
-import { User } from '@prisma/client';
+import { LoginDto } from './dto/login.dto';
+import { UnauthorizedException } from '@nestjs/common';
 
 const mockAuthService = {
   register: jest.fn(),
+  login: jest.fn(),
 };
 
 describe('AuthController', () => {
@@ -23,8 +25,11 @@ describe('AuthController', () => {
         },
       ],
     }).compile();
+
     controller = module.get<AuthController>(AuthController);
     service = module.get<AuthService>(AuthService);
+
+    jest.clearAllMocks();
   });
 
   it('should be defined', () => {
@@ -32,7 +37,7 @@ describe('AuthController', () => {
   });
 
   describe('register', () => {
-    it('should call authService.register and return the result', async () => {
+    it('should call authService.register with correct data and return the result', async () => {
       const registerDto: RegisterDto = {
         email: 'test@example.com',
         username: 'testuser',
@@ -44,23 +49,65 @@ describe('AuthController', () => {
           id: 'user-id-123',
           email: 'test@example.com',
           username: 'testuser',
-          passwordHash: 'hashed-password',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        } as User,
+        },
         access_token: 'mock-access-token',
         refresh_token: 'mock-refresh-token',
       };
 
       mockAuthService.register.mockResolvedValue(expectedResponse);
+
       const result = await controller.register(registerDto);
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.register).toHaveBeenCalledWith(registerDto);
-      // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(service.register).toHaveBeenCalledTimes(1);
-
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.register).toHaveBeenCalledWith(registerDto);
       expect(result).toEqual(expectedResponse);
+    });
+  });
+
+  describe('login', () => {
+    it('should call authService.login and return tokens on successful login', async () => {
+      const loginDto: LoginDto = {
+        email: 'test@example.com',
+        password: 'password123',
+      };
+
+      const expectedResponse: AuthResponse = {
+        user: {
+          id: 'user-id-123',
+          email: 'test@example.com',
+          username: 'testuser',
+        },
+        access_token: 'mock-access-token',
+        refresh_token: 'mock-refresh-token',
+      };
+
+      mockAuthService.login.mockResolvedValue(expectedResponse);
+
+      const result = await controller.login(loginDto);
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.login).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.login).toHaveBeenCalledWith(loginDto);
+      expect(result).toEqual(expectedResponse);
+    });
+
+    it('should propagate exceptions from the service layer', async () => {
+      const loginDto: LoginDto = {
+        email: 'wrong@example.com',
+        password: 'wrongpassword',
+      };
+
+      mockAuthService.login.mockRejectedValue(new UnauthorizedException('Invalid credentials'));
+
+      await expect(controller.login(loginDto)).rejects.toThrow(UnauthorizedException);
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.login).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.login).toHaveBeenCalledWith(loginDto);
     });
   });
 });
