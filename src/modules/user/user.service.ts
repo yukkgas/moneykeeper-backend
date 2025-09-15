@@ -34,6 +34,9 @@ export class UserService {
   }
 
   async findUserForAuth(email: string): Promise<UserWithPasswordHash | null> {
-    return this.prismaService.user.findUnique({ where: { email }, select: { id: true, username: true, email: true, passwordHash: true } });
+    return this.prismaService.user.findUnique({
+      where: { email },
+      select: { id: true, username: true, email: true, passwordHash: true },
+    });
   }
 }
