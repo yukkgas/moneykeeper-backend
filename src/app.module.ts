@@ -4,16 +4,15 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
-import { validationSchema } from './config/validation';
 import jwtConfig from './config/jwt.config';
+import { validationSchema } from './config/validation.schema';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
       load: [jwtConfig],
-      validationSchema: validationSchema,
+      validationSchema,
     }),
     PrismaModule,
     AuthModule,
