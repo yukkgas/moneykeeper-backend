@@ -4,13 +4,14 @@ import { CreateUserData } from './interfaces/create-user.interface';
 import { User, UserWithPasswordHash } from './interfaces/user.interface';
 import { HashingService } from '../../common/hashing/hashing.service';
 import { Prisma } from '@prisma/client';
+import { userSelect, userWithPasswordHashSelect } from './constants/user.selectors';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly hashingService: HashingService,
-  ) {}
+  ) { }
 
   async createUser(data: CreateUserData): Promise<User> {
     try {
@@ -23,7 +24,7 @@ export class UserService {
           username,
           passwordHash,
         },
-        select: { id: true, username: true, email: true },
+        select: userSelect,
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -34,28 +35,28 @@ export class UserService {
   }
 
   async findUserForAuth(email: string): Promise<UserWithPasswordHash> {
-    const user = await this.prismaService.user.findUnique({
+    const user = await this._findUser({
       where: { email },
-      select: { id: true, username: true, email: true, passwordHash: true },
-    });
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+      select: userWithPasswordHashSelect,
+    }, `User with email "${email}" not found`);
 
     return user;
   }
 
   async findUserById(id: string): Promise<User> {
-    const user = await this.prismaService.user.findUnique({
-      where: {
-        id,
-      },
-      select: { id: true, username: true, email: true },
-    });
+    const user = await this._findUser({
+      where: { id },
+      select: userSelect
+    }, `User with ID "${id}" not found`);
+
+    return user;
+  }
+
+  private async _findUser<T extends Prisma.UserFindUniqueArgs>(findArgs: T, errorMessage: string = 'User not found') {
+    const user = await this.prismaService.user.findUnique(findArgs);
 
     if (!user) {
-      throw new NotFoundException(`User with ID "${id}" not found`);
+      throw new NotFoundException(errorMessage);
     }
 
     return user;
