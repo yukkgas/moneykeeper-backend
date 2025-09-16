@@ -18,7 +18,7 @@ export class AuthService {
     const user = await this.userService.createUser(registerDto);
 
     const { accessToken, refreshToken } = await this.tokenService.generateTokens({
-      userId: user.id,
+      sub: user.id,
       username: user.username,
       email: user.email,
     });
@@ -47,7 +47,7 @@ export class AuthService {
     const { passwordHash: _, ...safeUser } = user;
 
     const { accessToken, refreshToken } = await this.tokenService.generateTokens({
-      userId: safeUser.id,
+      sub: safeUser.id,
       username: safeUser.username,
       email: safeUser.email,
     });

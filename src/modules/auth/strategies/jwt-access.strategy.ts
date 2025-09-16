@@ -22,6 +22,6 @@ export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') 
   }
 
   validate(payload: JwtPayload): Promise<User> {
-    return this.userService.findUserById(payload.userId);
+    return this.userService.findUserById(payload.sub);
   }
 }

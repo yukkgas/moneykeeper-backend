@@ -1,5 +1,5 @@
-export interface JwtPayload {
-  userId: string;
+export type JwtPayload = {
+  sub: string;
   username: string;
   email: string;
-}
+};
