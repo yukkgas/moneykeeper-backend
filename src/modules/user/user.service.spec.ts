@@ -122,7 +122,6 @@ describe('UserService', () => {
         `User with ID "${userId}" not found`,
       );
 
-      // Verify that the prisma method was still called
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(prisma.user.findUnique).toHaveBeenCalledWith({
         where: { id: userId },

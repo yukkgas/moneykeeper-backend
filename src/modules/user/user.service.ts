@@ -10,7 +10,7 @@ export class UserService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly hashingService: HashingService,
-  ) { }
+  ) {}
 
   async createUser(data: CreateUserData): Promise<User> {
     try {
