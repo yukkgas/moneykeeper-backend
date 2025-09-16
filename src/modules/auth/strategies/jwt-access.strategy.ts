@@ -11,8 +11,8 @@ import { User } from '@/modules/user/interfaces/user.interface';
 export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') {
   constructor(
     @Inject(jwtConfig.KEY)
-    private readonly userService: UserService,
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
+    private readonly userService: UserService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

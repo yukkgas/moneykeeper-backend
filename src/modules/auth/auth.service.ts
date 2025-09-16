@@ -37,7 +37,7 @@ export class AuthService {
 
     const arePasswordsMatching = await this.hashingService.compareData(
       loginDto.password,
-      user?.passwordHash ?? '',
+      user.passwordHash,
     );
 
     if (!user || !arePasswordsMatching) {

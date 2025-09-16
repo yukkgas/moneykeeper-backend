@@ -33,11 +33,17 @@ export class UserService {
     }
   }
 
-  async findUserForAuth(email: string): Promise<UserWithPasswordHash | null> {
-    return this.prismaService.user.findUnique({
+  async findUserForAuth(email: string): Promise<UserWithPasswordHash> {
+    const user = await this.prismaService.user.findUnique({
       where: { email },
       select: { id: true, username: true, email: true, passwordHash: true },
     });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
   }
 
   async findUserById(id: string): Promise<User> {
