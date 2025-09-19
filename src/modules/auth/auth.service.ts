@@ -25,8 +25,10 @@ export class AuthService {
 
     return {
       user,
-      access_token: accessToken,
-      refresh_token: refreshToken,
+      tokens: {
+        accessToken,
+        refreshToken,
+      },
     };
   }
 
@@ -52,8 +54,10 @@ export class AuthService {
 
     return {
       user: safeUser,
-      access_token: accessToken,
-      refresh_token: refreshToken,
+      tokens: {
+        accessToken,
+        refreshToken,
+      },
     };
   }
 }

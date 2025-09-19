@@ -9,6 +9,7 @@ import { HashingService } from '../../common/hashing/hashing.service';
 import { randomUUID } from 'crypto';
 import ms from 'ms';
 import { DurationString } from '../../common/types/duration-string.type';
+import { Response } from 'express';
 
 @Injectable()
 export class TokenService {
@@ -18,7 +19,7 @@ export class TokenService {
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
     private readonly prismaService: PrismaService,
     private readonly hashingService: HashingService,
-  ) {}
+  ) { }
 
   async generateAndSaveTokens(payload: JwtPayload): Promise<Tokens> {
     const jti = randomUUID();
@@ -57,6 +58,17 @@ export class TokenService {
         expiresAt,
       },
     });
+  }
+
+  setRefreshTokenCookie(response: Response, refreshToken: string): void {
+    const cookieOptions = {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict' as const,
+      maxAge: ms(this.jwtConfiguration.refreshExpirationTime as DurationString),
+    };
+
+    response.cookie('refreshToken', refreshToken, cookieOptions);
   }
 
   private signToken(

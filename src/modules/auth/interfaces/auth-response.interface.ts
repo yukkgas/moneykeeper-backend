@@ -1,10 +1,12 @@
-export interface AuthResponse {
-  user: {
-    id: string;
-    username: string;
-    email: string;
-  };
+import type { Tokens } from '@/modules/token/interfaces/tokens.interface';
+import type { User } from '@/modules/user/interfaces/user.interface';
 
-  access_token: string;
-  refresh_token: string;
+export interface AuthResponse {
+  user: User;
+  tokens: Tokens;
+}
+
+export interface AuthResponseWithoutRefreshToken {
+  user: User;
+  accessToken: string;
 }
