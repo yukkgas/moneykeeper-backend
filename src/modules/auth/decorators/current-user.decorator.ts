@@ -1,10 +1,11 @@
-import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { Request } from 'express';
+import type { ExecutionContext } from '@nestjs/common';
+import { createParamDecorator } from '@nestjs/common';
+import type { Request } from 'express';
 
-type UserPayload = {
+interface UserPayload {
   sub: string;
   email: string;
-};
+}
 
 interface RequestWithUser extends Request {
   user: UserPayload;

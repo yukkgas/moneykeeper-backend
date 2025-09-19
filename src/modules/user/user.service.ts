@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserData } from './interfaces/create-user.interface';
 import { User, UserWithPasswordHash } from './interfaces/user.interface';
@@ -40,10 +44,10 @@ export class UserService {
         where: { email },
         select: userWithPasswordHashSelect,
       },
-      `User with email "${email}" not found`,
+      `Invalid credentials`,
     );
 
-    return user;
+    return user as UserWithPasswordHash;
   }
 
   async findUserById(id: string): Promise<User> {
@@ -55,17 +59,14 @@ export class UserService {
       `User with ID "${id}" not found`,
     );
 
-    return user;
+    return user as User;
   }
 
-  private async _findUser<T extends Prisma.UserFindUniqueArgs>(
-    findArgs: T,
-    errorMessage: string = 'User not found',
-  ) {
+  private async _findUser(findArgs: Prisma.UserFindUniqueArgs, errorMessage = 'User not found') {
     const user = await this.prismaService.user.findUnique(findArgs);
 
     if (!user) {
-      throw new NotFoundException(errorMessage);
+      throw new UnauthorizedException(errorMessage);
     }
 
     return user;

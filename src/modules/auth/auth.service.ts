@@ -17,13 +17,11 @@ export class AuthService {
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
     const user = await this.userService.createUser(registerDto);
 
-    const { accessToken, refreshToken } = await this.tokenService.generateTokens({
+    const { accessToken, refreshToken } = await this.tokenService.generateAndSaveTokens({
       sub: user.id,
       username: user.username,
       email: user.email,
     });
-
-    // TODO: Сохранить refreshToken в базу данных для возможности выхода из системы.
 
     return {
       user,
@@ -40,19 +38,17 @@ export class AuthService {
       user.passwordHash,
     );
 
-    if (!user || !arePasswordsMatching) {
-      throw new UnauthorizedException('Invalid email or password.');
+    if (!arePasswordsMatching) {
+      throw new UnauthorizedException('Invalid credentials');
     }
 
     const { passwordHash: _, ...safeUser } = user;
 
-    const { accessToken, refreshToken } = await this.tokenService.generateTokens({
+    const { accessToken, refreshToken } = await this.tokenService.generateAndSaveTokens({
       sub: safeUser.id,
       username: safeUser.username,
       email: safeUser.email,
     });
-
-    // TODO: Сохранить refreshToken в базу данных.
 
     return {
       user: safeUser,

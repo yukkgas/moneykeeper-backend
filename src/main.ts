@@ -7,7 +7,12 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe());
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap().catch(error => {
-  console.error(error);
+
+bootstrap().catch((error: unknown) => {
+  if (error instanceof Error) {
+    console.error(`Application failed to start: ${error.message}`);
+  } else {
+    console.error('An unknown error occurred during application bootstrap:', error);
+  }
   process.exit(1);
 });

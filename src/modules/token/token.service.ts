@@ -4,6 +4,11 @@ import jwtConfig from '../../config/jwt.config';
 import { type ConfigType } from '@nestjs/config';
 import { Tokens } from './interfaces/tokens.interface';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
+import { PrismaService } from '../../prisma/prisma.service';
+import { HashingService } from '../../common/hashing/hashing.service';
+import { randomUUID } from 'crypto';
+import ms from 'ms';
+import { DurationString } from '../../common/types/duration-string.type';
 
 @Injectable()
 export class TokenService {
@@ -11,20 +16,59 @@ export class TokenService {
     private readonly jwtService: JwtService,
     @Inject(jwtConfig.KEY)
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
+    private readonly prismaService: PrismaService,
+    private readonly hashingService: HashingService,
   ) {}
 
-  async generateTokens(payload: JwtPayload): Promise<Tokens> {
+  async generateAndSaveTokens(payload: JwtPayload): Promise<Tokens> {
+    const jti = randomUUID();
+
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload, {
-        secret: this.jwtConfiguration.accessSecret,
-        expiresIn: this.jwtConfiguration.accessExpirationTime,
-      }),
-      this.jwtService.signAsync(payload, {
-        secret: this.jwtConfiguration.refreshSecret,
-        expiresIn: this.jwtConfiguration.refreshExpirationTime,
-      }),
+      this.signToken(
+        payload,
+        this.jwtConfiguration.accessExpirationTime,
+        this.jwtConfiguration.accessSecret,
+        jti,
+      ),
+      this.signToken(
+        payload,
+        this.jwtConfiguration.refreshExpirationTime,
+        this.jwtConfiguration.refreshSecret,
+        jti,
+      ),
     ]);
 
+    await this.saveRefreshToken(refreshToken, payload.sub, jti);
+
     return { accessToken, refreshToken };
+  }
+
+  private async saveRefreshToken(token: string, userId: string, jti: string): Promise<void> {
+    const tokenHash = await this.hashingService.hashData(token);
+
+    const expirationTimeInMs = ms(this.jwtConfiguration.refreshExpirationTime as DurationString);
+    const expiresAt = new Date(Date.now() + expirationTimeInMs);
+
+    await this.prismaService.refreshToken.create({
+      data: {
+        jti,
+        userId,
+        tokenHash,
+        expiresAt,
+      },
+    });
+  }
+
+  private signToken(
+    payload: JwtPayload,
+    expiresIn: string,
+    secret: string,
+    jwtid: string,
+  ): Promise<string> {
+    return this.jwtService.signAsync(payload, {
+      secret,
+      expiresIn,
+      jwtid,
+    });
   }
 }
