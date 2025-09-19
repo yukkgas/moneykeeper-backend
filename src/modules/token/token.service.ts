@@ -19,7 +19,7 @@ export class TokenService {
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
     private readonly prismaService: PrismaService,
     private readonly hashingService: HashingService,
-  ) { }
+  ) {}
 
   async generateAndSaveTokens(payload: JwtPayload): Promise<Tokens> {
     const jti = randomUUID();
