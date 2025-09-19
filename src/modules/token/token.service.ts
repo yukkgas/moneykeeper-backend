@@ -9,7 +9,6 @@ import { HashingService } from '../../common/hashing/hashing.service';
 import { randomUUID } from 'crypto';
 import ms from 'ms';
 import { DurationString } from '../../common/types/duration-string.type';
-import { Response } from 'express';
 
 @Injectable()
 export class TokenService {
@@ -58,17 +57,6 @@ export class TokenService {
         expiresAt,
       },
     });
-  }
-
-  setRefreshTokenCookie(response: Response, refreshToken: string): void {
-    const cookieOptions = {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'strict' as const,
-      maxAge: ms(this.jwtConfiguration.refreshExpirationTime as DurationString),
-    };
-
-    response.cookie('refreshToken', refreshToken, cookieOptions);
   }
 
   private signToken(

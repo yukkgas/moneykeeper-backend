@@ -6,11 +6,11 @@ import {
 } from '../interfaces/auth-response.interface';
 import { Response } from 'express';
 import { map } from 'rxjs/operators';
-import { TokenService } from '@/modules/token/token.service';
+import { CookiesService } from '@/common/cookies/cookies.service';
 
 @Injectable()
 export class AuthResponseInterceptor implements NestInterceptor {
-  constructor(private readonly tokenService: TokenService) {}
+  constructor(private readonly cookiesService: CookiesService) {}
 
   intercept(
     context: ExecutionContext,
@@ -20,7 +20,7 @@ export class AuthResponseInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       map((authResponse: AuthResponse) => {
-        this.tokenService.setRefreshTokenCookie(response, authResponse.tokens.refreshToken);
+        this.cookiesService.setRefreshTokenCookie(response, authResponse.tokens.refreshToken);
 
         return {
           user: authResponse.user,
