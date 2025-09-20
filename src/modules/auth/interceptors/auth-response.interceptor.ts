@@ -1,11 +1,11 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { Response } from 'express';
 import {
   AuthResponse,
   AuthResponseWithoutRefreshToken,
 } from '../interfaces/auth-response.interface';
-import { Response } from 'express';
-import { map } from 'rxjs/operators';
 import { CookiesService } from '@/common/cookies/cookies.service';
 
 @Injectable()

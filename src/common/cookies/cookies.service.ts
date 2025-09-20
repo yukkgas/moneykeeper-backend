@@ -1,26 +1,29 @@
-import { Injectable } from '@nestjs/common';
-import jwtConfig from '@/config/jwt.config';
-import { type ConfigType } from '@nestjs/config';
-import { Response } from 'express';
+import { Inject, Injectable } from '@nestjs/common';
+import * as config from '@nestjs/config';
+import { type Response } from 'express';
+import jwtConfig from '../../config/jwt.config';
+import { DurationString } from '../types/duration-string.type';
 import ms from 'ms';
-import { type DurationString } from '@/common/types/duration-string.type';
 
 @Injectable()
 export class CookiesService {
-  constructor(private readonly jwtConfiguration: ConfigType<typeof jwtConfig>) {}
+  constructor(
+    @Inject(jwtConfig.KEY)
+    private readonly jwtConfiguration: config.ConfigType<typeof jwtConfig>,
+  ) {}
 
-  setRefreshTokenCookie(response: Response, refreshToken: string): void {
-    const cookieOptions = {
+  setRefreshTokenCookie(res: Response, refreshToken: string) {
+    const maxAge = ms(this.jwtConfiguration.refreshExpirationTime as DurationString);
+
+    res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: true,
-      sameSite: 'strict' as const,
-      maxAge: ms(this.jwtConfiguration.refreshExpirationTime as DurationString),
-    };
-
-    response.cookie('refreshToken', refreshToken, cookieOptions);
+      sameSite: 'strict',
+      maxAge: maxAge,
+    });
   }
 
-  clearRefreshTokenCookie(response: Response): void {
-    response.clearCookie('refreshToken');
+  clearRefreshTokenCookie(res: Response) {
+    res.clearCookie('refreshToken');
   }
 }

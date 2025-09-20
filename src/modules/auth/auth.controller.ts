@@ -6,20 +6,20 @@ import { LoginDto } from './dto/login.dto';
 import { JwtAccessGuard } from './guards/jwt-access.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { type User } from '../user/interfaces/user.interface';
-import { AuthResponseInterceptor } from './interceptors/auth-repsonse.interceptor';
+import { AuthResponseInterceptor } from './interceptors/auth-response.interceptor';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('register')
   @UseInterceptors(AuthResponseInterceptor)
+  @Post('register')
   async register(@Body() registerDto: RegisterDto): Promise<AuthResponse> {
     return this.authService.register(registerDto);
   }
 
-  @Post('login')
   @UseInterceptors(AuthResponseInterceptor)
+  @Post('login')
   async login(@Body() loginDto: LoginDto): Promise<AuthResponse> {
     return this.authService.login(loginDto);
   }

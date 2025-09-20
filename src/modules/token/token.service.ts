@@ -39,7 +39,6 @@ export class TokenService {
     ]);
 
     await this.saveRefreshToken(refreshToken, payload.sub, jti);
-
     return { accessToken, refreshToken };
   }
 
