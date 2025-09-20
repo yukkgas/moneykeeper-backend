@@ -7,13 +7,7 @@ import { UserService } from 'src/modules/user/user.service';
 import { TokenService } from 'src/modules/token/token.service';
 import jwtConfig from '@/config/jwt.config';
 import { JwtRefreshPayload } from '@/modules/token/interfaces/jwt-payload.interface';
-
-interface RequestWithCookies extends Request {
-  cookies: {
-    refreshToken?: string;
-    [key: string]: string | undefined;
-  };
-}
+import { RequestWithCookies } from '@/modules/token/interfaces/request-with-cookies.interface';
 
 @Injectable()
 export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
