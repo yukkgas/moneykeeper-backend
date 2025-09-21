@@ -9,6 +9,9 @@ import jwtConfig from '@/config/jwt.config';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
 import { AuthResponseInterceptor } from './interceptors/auth-response.interceptor';
 import { CookiesModule } from '@/common/cookies/cookies.module';
+import { ClearCookiesInterceptor } from './interceptors/clear-cookies.interceptor';
+import { CookiesService } from '@/common/cookies/cookies.service';
+import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 
 @Module({
   controllers: [AuthController],
@@ -19,6 +22,13 @@ import { CookiesModule } from '@/common/cookies/cookies.module';
     HashingModule,
     CookiesModule,
   ],
-  providers: [AuthService, JwtAccessStrategy, AuthResponseInterceptor],
+  providers: [
+    AuthService,
+    JwtAccessStrategy,
+    JwtRefreshStrategy,
+    AuthResponseInterceptor,
+    ClearCookiesInterceptor,
+    CookiesService,
+  ],
 })
 export class AuthModule {}

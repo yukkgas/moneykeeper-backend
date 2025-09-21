@@ -3,9 +3,9 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, ExtractJwt } from 'passport-jwt';
 import { type ConfigType } from '@nestjs/config';
 import jwtConfig from '@/config/jwt.config';
-import { JwtPayload } from '@/modules/token/interfaces/jwt-payload.interface';
+import { JwtPayload } from '@/modules/token/types/jwt.types';
 import { UserService } from '@/modules/user/user.service';
-import { User } from '@/modules/user/interfaces/user.interface';
+import { User } from '@/modules/user/types/user.types';
 
 @Injectable()
 export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') {

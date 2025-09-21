@@ -2,8 +2,8 @@ import { Injectable, Inject, UnauthorizedException, ForbiddenException } from '@
 import { JwtService } from '@nestjs/jwt';
 import jwtConfig from '../../config/jwt.config';
 import { type ConfigType } from '@nestjs/config';
-import { Tokens } from './interfaces/tokens.interface';
-import { JwtPayload } from './interfaces/jwt-payload.interface';
+import { Tokens } from './types/tokens.types';
+import { JwtPayload, JwtRefreshPayload } from './types/jwt.types';
 import { randomUUID } from 'crypto';
 import ms from 'ms';
 import { DurationString } from '../../common/types/duration-string.type';
@@ -22,8 +22,8 @@ export class TokenService {
     const jti = randomUUID();
 
     const [accessToken, refreshToken] = await Promise.all([
-      this.signAccessToken(payload, jti),
-      this.signRefreshToken(payload, jti),
+      this.signAccessToken(payload), // Без jti
+      this.signRefreshToken({ ...payload, jti }), // JTI только в refresh
     ]);
 
     await this.saveRefreshToken(refreshToken, payload.sub, jti);
@@ -56,25 +56,17 @@ export class TokenService {
     await this.refreshTokenService.create(token, userId, jti, expiresAt);
   }
 
-  private signAccessToken(payload: JwtPayload, jti: string): Promise<string> {
-    return this.jwtService.signAsync(
-      { ...payload, jti },
-      {
-        secret: this.jwtConfiguration.accessSecret,
-        expiresIn: this.jwtConfiguration.accessExpirationTime,
-        jwtid: jti,
-      },
-    );
+  private signAccessToken(payload: JwtPayload): Promise<string> {
+    return this.jwtService.signAsync(payload, {
+      secret: this.jwtConfiguration.accessSecret,
+      expiresIn: this.jwtConfiguration.accessExpirationTime,
+    });
   }
 
-  private signRefreshToken(payload: JwtPayload, jti: string): Promise<string> {
-    return this.jwtService.signAsync(
-      { ...payload, jti },
-      {
-        secret: this.jwtConfiguration.refreshSecret,
-        expiresIn: this.jwtConfiguration.refreshExpirationTime,
-        jwtid: jti,
-      },
-    );
+  private signRefreshToken(jwtRefreshPayload: JwtRefreshPayload): Promise<string> {
+    return this.jwtService.signAsync(jwtRefreshPayload, {
+      secret: this.jwtConfiguration.refreshSecret,
+      expiresIn: this.jwtConfiguration.refreshExpirationTime,
+    });
   }
 }

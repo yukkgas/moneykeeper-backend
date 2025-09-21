@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateUserData } from './interfaces/create-user.interface';
-import { User, UserWithPasswordHash } from './interfaces/user.interface';
+import { CreateUserInput } from './types/user-create.types';
+import { User, UserWithPasswordHash } from './types/user.types';
 import { HashingService } from '../../common/hashing/hashing.service';
 import { Prisma } from '@prisma/client';
 import { userSelect, userWithPasswordHashSelect } from './constants/user.selectors';
@@ -13,7 +13,7 @@ export class UserService {
     private readonly hashingService: HashingService,
   ) {}
 
-  async createUser(data: CreateUserData): Promise<User> {
+  async createUser(data: CreateUserInput): Promise<User> {
     try {
       const { email, username, password } = data;
       const passwordHash = await this.hashingService.hashData(password);

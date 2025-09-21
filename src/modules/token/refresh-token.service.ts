@@ -1,7 +1,7 @@
 import { Injectable, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { HashingService } from '../../common/hashing/hashing.service';
-import { User } from '../user/interfaces/user.interface';
+import { User } from '../user/types/user.types';
 
 @Injectable()
 export class RefreshTokenService {

@@ -6,8 +6,8 @@ import { Request } from 'express';
 import { UserService } from 'src/modules/user/user.service';
 import { TokenService } from 'src/modules/token/token.service';
 import jwtConfig from '@/config/jwt.config';
-import { JwtRefreshPayload } from '@/modules/token/interfaces/jwt-payload.interface';
-import { RequestWithCookies } from '@/modules/token/interfaces/request-with-cookies.interface';
+import { JwtRefreshPayload, RefreshStrategyResult } from '@/modules/token/types/jwt.types';
+import { RequestWithCookies } from '@/modules/token/types/request.types';
 
 @Injectable()
 export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
@@ -28,7 +28,7 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
     });
   }
 
-  async validate(request: Request, payload: JwtRefreshPayload) {
+  async validate(request: Request, payload: JwtRefreshPayload): Promise<RefreshStrategyResult> {
     const requestWithCookies = request as RequestWithCookies;
     const refreshToken = requestWithCookies.cookies.refreshToken;
 
@@ -37,12 +37,8 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
     }
 
     try {
-      const user = await this.tokenService.validateRefreshToken(
-        refreshToken,
-        payload.jti,
-        payload.sub,
-      );
-      return user;
+      await this.tokenService.validateRefreshToken(refreshToken, payload.jti, payload.sub);
+      return { id: payload.sub, jti: payload.jti };
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
     }

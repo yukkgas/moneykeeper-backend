@@ -4,6 +4,6 @@ export interface User {
   email: string;
 }
 
-export interface UserWithPasswordHash extends User {
+export type UserWithPasswordHash = User & {
   passwordHash: string;
-}
+};

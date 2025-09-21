@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
-import { AuthResponse } from './interfaces/auth-response.interface';
+import { AuthResponse } from './types/auth.types';
 import { UserService } from '../user/user.service';
 import { TokenService } from '../token/token.service';
 import { LoginDto } from './dto/login.dto';
@@ -59,5 +59,9 @@ export class AuthService {
         refreshToken,
       },
     };
+  }
+
+  async logout(userId: string, jti: string) {
+    await this.tokenService.revokeRefreshToken(jti, userId);
   }
 }

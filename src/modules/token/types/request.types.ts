@@ -1,8 +1,8 @@
 import type { Request } from 'express';
 
-export interface RequestWithCookies extends Request {
+export type RequestWithCookies = Request & {
   cookies: {
     refreshToken?: string;
     [key: string]: string | undefined;
   };
-}
+};
