@@ -13,4 +13,5 @@ export default registerAs('jwt', () => ({
   accessExpirationTime: getEnvVar('JWT_ACCESS_EXPIRATION_TIME'),
   refreshSecret: getEnvVar('JWT_REFRESH_SECRET'),
   refreshExpirationTime: getEnvVar('JWT_REFRESH_EXPIRATION_TIME'),
+  nodeEnv: getEnvVar('NODE_ENV'),
 }));

@@ -22,8 +22,8 @@ export class TokenService {
     const jti = randomUUID();
 
     const [accessToken, refreshToken] = await Promise.all([
-      this.signAccessToken(payload), // Без jti
-      this.signRefreshToken({ ...payload, jti }), // JTI только в refresh
+      this.signAccessToken(payload),
+      this.signRefreshToken({ ...payload, jti }),
     ]);
 
     await this.saveRefreshToken(refreshToken, payload.sub, jti);

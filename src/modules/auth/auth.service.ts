@@ -12,7 +12,7 @@ export class AuthService {
     private readonly userService: UserService,
     private readonly tokenService: TokenService,
     private readonly hashingService: HashingService,
-  ) { }
+  ) {}
 
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
     const user = await this.userService.createUser(registerDto);
@@ -61,7 +61,7 @@ export class AuthService {
     };
   }
 
-  async logout(userId: string, jti: string) {
+  async logout(userId: string, jti: string): Promise<void> {
     await this.tokenService.revokeRefreshToken(jti, userId);
   }
 

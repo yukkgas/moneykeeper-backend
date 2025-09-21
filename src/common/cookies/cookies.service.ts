@@ -17,7 +17,7 @@ export class CookiesService {
 
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
-      secure: true,
+      secure: this.jwtConfiguration.nodeEnv === 'production',
       sameSite: 'strict',
       maxAge: maxAge,
     });
