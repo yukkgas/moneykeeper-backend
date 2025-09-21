@@ -40,4 +40,11 @@ export class AuthController {
   profile(@CurrentUser() user: User): User {
     return user;
   }
+
+  @UseInterceptors(AuthResponseInterceptor)
+  @UseGuards(JwtRefreshGuard)
+  @Post('refresh')
+  async refresh(@Req() req: Request & { user: RefreshStrategyResult }) {
+    return this.authService.refresh(req.user.jti, req.user.id);
+  }
 }
