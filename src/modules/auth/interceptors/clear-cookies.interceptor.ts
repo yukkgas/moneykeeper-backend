@@ -11,11 +11,11 @@ export class ClearCookiesInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<void> {
     const response = context.switchToHttp().getResponse<Response>();
     this.cookiesService.clearRefreshTokenCookie(response);
-    
+
     return next.handle().pipe(
-      map(() => { 
+      map(() => {
         return undefined;
-      })
+      }),
     );
   }
 }
