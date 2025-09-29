@@ -8,9 +8,9 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe());
   app.use(cookieParser());
   app.enableCors({
-    origin: process.env.CORS_ORIGIN,
+    origin: true,
     credentials: true,
-  });
+  }); 
   await app.listen(process.env.PORT ?? 3000);
 }
 
