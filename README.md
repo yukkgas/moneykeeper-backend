@@ -1,98 +1,110 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Money Keeper Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+This is the backend for a personal finance tracking application called Money Keeper. It provides a RESTful API for managing users, authentication, and transactions.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Technologies Used
 
-## Description
+- [NestJS](https://nestjs.com/) - A progressive Node.js framework for building efficient, reliable and scalable server-side applications.
+- [Prisma](https://www.prisma.io/) - A next-generation ORM for Node.js and TypeScript.
+- [PostgreSQL](https://www.postgresql.org/) - A powerful, open source object-relational database system.
+- [JWT](https://jwt.io/) - For handling authentication using JSON Web Tokens.
+- [TypeScript](https://www.typescriptlang.org/) - A typed superset of JavaScript that compiles to plain JavaScript.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Getting Started
 
-## Project setup
+### Prerequisites
 
-```bash
-$ npm install
-```
+- [Node.js](https://nodejs.org/en/) (v22.x or higher)
+- [npm](https://www.npmjs.com/)
+- [Docker](https://www.docker.com/) (for running a PostgreSQL database)
 
-## Compile and run the project
+### Installation
 
-```bash
-# development
-$ npm run start
+1.  Clone the repository:
+    ```bash
+    git clone https://github.com/yukkgas/moneykeeper-backend
+    cd moneykeeper-backend
+    ```
 
-# watch mode
-$ npm run start:dev
+2.  Install the dependencies:
+    ```bash
+    npm install
+    ```
 
-# production mode
-$ npm run start:prod
-```
+3.  Set up the environment variables. Create a `.env` file in the root of the project and add the following variables:
 
-## Run tests
+    ```env
+    # The connection string for your PostgreSQL database
+    DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=public"
 
-```bash
-# unit tests
-$ npm run test
+    # JWT secrets (generate strong, random strings for these)
+    JWT_ACCESS_SECRET=your-access-secret
+    JWT_REFRESH_SECRET=your-refresh-secret
 
-# e2e tests
-$ npm run test:e2e
+    # Optional: JWT expiration times
+    JWT_ACCESS_EXPIRATION_TIME=15m
+    JWT_REFRESH_EXPIRATION_TIME=7d
+    ```
 
-# test coverage
-$ npm run test:cov
-```
+4.  Run the database migrations to create the necessary tables:
+    ```bash
+    npx prisma migrate dev
+    ```
 
-## Deployment
+### Running the Application
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+To start the application in development mode with hot-reloading:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The application will be running on `http://localhost:3000` by default.
 
-## Resources
+## API Endpoints
 
-Check out a few resources that may come in handy when working with NestJS:
+All endpoints are prefixed with `/api`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Authentication
 
-## Support
+-   `POST /auth/register` - Register a new user.
+    -   **Body:** `{ "email": "user@example.com", "password": "password123", "name": "John Doe" }`
+-   `POST /auth/login` - Log in an existing user.
+    -   **Body:** `{ "email": "user@example.com", "password": "password123" }`
+    -   **Response:** Sets `accessToken` and `refreshToken` in HTTP-only cookies.
+-   `POST /auth/logout` - Log out the user.
+    -   **Requires:** Valid `refreshToken`.
+-   `POST /auth/refresh` - Refresh the access token.
+    -   **Requires:** Valid `refreshToken`.
+-   `GET /auth/profile` - Get the current user's profile.
+    -   **Requires:** Valid `accessToken`.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Transactions
 
-## Stay in touch
+-   `POST /transaction/create` - Create a new transaction.
+    -   **Requires:** Valid `accessToken`.
+    -   **Body:** `{ "amount": 100, "type": "INCOME" | "EXPENSE", "category": "Salary", "description": "Monthly salary" }`
+-   `GET /transaction/my` - Get all transactions for the current user.
+    -   **Requires:** Valid `accessToken`.
+-   `DELETE /transaction/:id` - Delete a specific transaction.
+    -   **Requires:** Valid `accessToken`.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Project Structure
 
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```
+.
+├── prisma/                # Prisma schema and migrations
+├── src/
+│   ├── common/            # Common modules (hashing, etc.)
+│   ├── config/            # Application configuration
+│   ├── modules/           # Core feature modules
+│   │   ├── auth/          # Authentication logic
+│   │   ├── token/         # Token management
+│   │   ├── transaction/   # Transaction logic
+│   │   └── user/          # User management
+│   ├── main.ts            # Application entry point
+│   └── prisma/            # Prisma service
+├── .env.example           # Example environment variables
+├── package.json           # Project dependencies and scripts
+└── tsconfig.json          # TypeScript configuration
+```
